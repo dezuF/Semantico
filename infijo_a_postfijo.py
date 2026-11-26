@@ -1,27 +1,21 @@
 def infijo_a_postfijo(expresion):
-    # Definición de precedencias (a mayor valor, mayor prioridad)
-    precedencia = {'+': 1, '-': 1, '*': 2, '/': 2, '^': 3}
-    asociatividad_derecha = {'^'}
+    precedencia = {"+": 1, "-": 1, "*": 2, "/": 2, "^": 3}
+    asociatividad_derecha = {"^"}
 
     pila = []
     salida = []
 
-    # Remover espacios en blanco
     tokens = expresion.replace(" ", "")
 
     for token in tokens:
-
-        # Caso 1: El token es un operando
         if token.isalnum():
             salida.append(token)
 
-        # Caso 2: Paréntesis de apertura
-        elif token == '(':
+        elif token == "(":
             pila.append(token)
 
-        # Caso 3: Paréntesis de cierre
-        elif token == ')':
-            while pila and pila[-1] != '(':
+        elif token == ")":
+            while pila and pila[-1] != "(":
                 salida.append(pila.pop())
 
             if not pila:
@@ -29,12 +23,18 @@ def infijo_a_postfijo(expresion):
 
             pila.pop()
 
-        # Caso 4: El token es un operador
         elif token in precedencia:
-            while (pila and pila[-1] != '(' and
-                   (precedencia[pila[-1]] > precedencia[token] or
-                    (precedencia[pila[-1]] == precedencia[token] and
-                     token not in asociatividad_derecha))):
+            while (
+                pila
+                and pila[-1] != "("
+                and (
+                    precedencia[pila[-1]] > precedencia[token]
+                    or (
+                        precedencia[pila[-1]] == precedencia[token]
+                        and token not in asociatividad_derecha
+                    )
+                )
+            ):
                 salida.append(pila.pop())
 
             pila.append(token)
@@ -42,9 +42,8 @@ def infijo_a_postfijo(expresion):
         else:
             raise ValueError("Carácter no válido: " + token)
 
-    # Vaciar los elementos restantes de la pila
     while pila:
-        if pila[-1] == '(':
+        if pila[-1] == "(":
             raise ValueError("Paréntesis desbalanceados")
 
         salida.append(pila.pop())
@@ -52,10 +51,59 @@ def infijo_a_postfijo(expresion):
     return "".join(salida)
 
 
-# Pruebas de ejecución
+def generar_cuartetos(postfijo):
+    pila = []
+    cuartetos = []
+    operadores = {"+", "-", "*", "/", "^"}
+    contador = 1
+
+    for token in postfijo:
+        if token not in operadores:
+            pila.append(token)
+
+        else:
+            if len(pila) < 2:
+                raise ValueError("Expresión postfija inválida")
+
+            arg2 = pila.pop()
+            arg1 = pila.pop()
+
+            temporal = "T" + str(contador)
+
+            cuartetos.append([token, arg1, arg2, temporal])
+
+            pila.append(temporal)
+            contador += 1
+
+    if len(pila) != 1:
+        raise ValueError("Expresión postfija inválida")
+
+    return cuartetos
+
+
+# Programa principal
 if __name__ == "__main__":
+
     ejemplo = "A + B * C ^ D - E"
 
     resultado = infijo_a_postfijo(ejemplo)
 
-    print(f"Infijo: {ejemplo} -> Postfijo: {resultado}")
+    print("EXPRESION INFIJA:")
+    print(ejemplo)
+
+    print("\nEXPRESION POSTFIJA:")
+    print(resultado)
+
+    cuartetos = generar_cuartetos(resultado)
+
+    print("\nGENERACION DE CUARTETOS:")
+    print("N° | Operador | Arg1 | Arg2 | Resultado")
+    print("------------------------------------------")
+
+    for i, c in enumerate(cuartetos, 1):
+        print(f"{i:<2} | {c[0]:<8} | {c[1]:<4} | {c[2]:<4} | {c[3]}")
+
+    print("\nCODIGO INTERMEDIO:")
+
+    for c in cuartetos:
+        print(f"{c[3]} = {c[1]} {c[0]} {c[2]}")
